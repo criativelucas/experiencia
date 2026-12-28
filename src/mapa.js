@@ -38,7 +38,7 @@ export function criarMapa(raiz, aoFalar) {
 
   const conteudo = id => {
     const p = projeto(id);
-    if (p) return `<img src="${p.img}"${p.enquadra ? ` style="object-position:${p.enquadra}"` : ''} alt="Tela de ${p.nome}" width="640" height="480"><p class="tipo">${p.conceito ? 'Conceito meu, sem vínculo com a marca' : { sites: 'Site', apps: 'App', jogos: 'Jogo gratuito' }[p.categoria]}</p><h3>${p.nome}</h3><p>${p.texto}</p><a class="botao" href="${p.url}" target="_blank" rel="noopener">${p.categoria === 'jogos' ? 'Jogar agora' : 'Experimentar'} <i aria-hidden="true">↗</i></a>`;
+    if (p) return `<img src="${p.img}"${p.enquadra ? ` style="object-position:${p.enquadra}"` : ''} alt="Tela de ${p.nome}" width="640" height="480"><p class="tipo">${{ sites: 'Site', apps: 'App', jogos: 'Jogo gratuito' }[p.categoria]}</p><h3>${p.nome}</h3><p>${p.texto}</p><a class="botao" href="${p.url}" target="_blank" rel="noopener">${p.categoria === 'jogos' ? 'Jogar agora' : 'Experimentar'} <i aria-hidden="true">↗</i></a>`;
     return `<img class="retrato" src="sobre/lucas.webp" alt="Lucas Antonio" width="600" height="772"><p class="tipo">Manaus, Amazonas</p><h3>Lucas Antonio</h3><p>Seu site também pode deixar alguém parado na tela, rolando só para ver o que vem depois. Me conta o que você faz e eu te mostro como.</p>
       <a class="botao" href="${CONTATO.whatsapp}" target="_blank" rel="noopener">Quero um site assim <i aria-hidden="true">↗</i></a>
       <details><summary>Apoiar com um Pix</summary><div class="pix"><img src="pix.svg" alt="QR code do Pix" width="160" height="160"><div><p>Os jogos são gratuitos. Qualquer valor ajuda os próximos a nascer.</p><button type="button" class="copiar">Copiar chave Pix</button></div></div></details>`;

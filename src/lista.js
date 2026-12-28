@@ -5,7 +5,7 @@ const TITULO = { sites: 'Sites', apps: 'Apps', jogos: 'Jogos gratuitos' };
 
 export function htmlLista() {
   const grupo = c => `<h2>${TITULO[c]}</h2><ul>${PROJETOS.filter(p => p.categoria === c).map(p =>
-    `<li><img src="${p.img}" alt="Tela de ${p.nome}" width="640" height="480" loading="lazy"><h3>${p.nome}</h3><p>${p.texto}${p.conceito ? ' <em>Conceito meu, sem vínculo com a marca.</em>' : ''}</p><a href="${p.url}" target="_blank" rel="noopener">${c === 'jogos' ? 'Jogar agora' : 'Experimentar'}</a></li>`).join('')}</ul>`;
+    `<li><img src="${p.img}" alt="Tela de ${p.nome}" width="640" height="480" loading="lazy"><h3>${p.nome}</h3><p>${p.texto}</p><a href="${p.url}" target="_blank" rel="noopener">${c === 'jogos' ? 'Jogar agora' : 'Experimentar'}</a></li>`).join('')}</ul>`;
   return `<div id="lista"><h1>Seu site não precisa ser chato.</h1>
     <p>Alguém abre o seu site, dá uma olhada e vai embora, porque ele é igual a todos. Ele pode ser vivo, e quem entra não esquece. Muito prazer, eu sou Lucas Antonio, de Manaus, e faço sites assim.</p>
     <p><a href="${CONTATO.whatsapp}" target="_blank" rel="noopener">Quero um site assim</a></p>

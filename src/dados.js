@@ -1,8 +1,8 @@
 // Única fonte de dados do site: os projetos viram prédios no mapa.
 
-// conceito: trabalho de portfólio feito por conta própria, sem vínculo com a marca. A ficha sempre diz isso.
-const p = (id, categoria, nome, url, texto, conceito = false, enquadra = '') =>
-  ({ id, categoria, nome, url, texto, conceito, enquadra, img: `cartas/${id}.webp` });
+// Trabalhos feitos por conta própria dizem "Inspirado em…" no texto; o aviso completo fica no rodapé de cada site.
+const p = (id, categoria, nome, url, texto, enquadra = '') =>
+  ({ id, categoria, nome, url, texto, enquadra, img: `cartas/${id}.webp` });
 
 const TODOS = [
   p('primagnis', 'jogos', 'Primagnis', 'https://codex-primagnis.vercel.app/jogo',
@@ -21,13 +21,13 @@ const TODOS = [
     'Estratégia em pixel art: unifique os 27 estados do Brasil ao lado de líderes históricos. Tem campanhas, partida a dois e desafio do dia.'),
 
   p('kurzgesagt', 'sites', 'Kurzgesagt', 'https://criativelucas.github.io/kurzgesagt-concept/',
-    'Uma queda só, da borda do universo até dentro de um átomo. No caminho você passa por galáxias, pela Terra, por um pássaro e por uma célula, e mexe em tudo.', true),
+    'Uma queda só, da borda do universo até dentro de um átomo. No caminho você passa por galáxias, pela Terra, por um pássaro e por uma célula, e mexe em tudo. Inspirado no canal de ciência Kurzgesagt.'),
   p('direcional', 'sites', 'Direcional', 'https://criativelucas.github.io/direcional-concept/',
-    'Um prédio sobe na sua frente, do terreno à chave na mão. Dá para conhecer o apartamento por dentro e descobrir quanto cabe no seu bolso.', true),
+    'Um prédio sobe na sua frente, do terreno à chave na mão. Dá para conhecer o apartamento por dentro e descobrir quanto cabe no seu bolso. Inspirado na construtora Direcional.'),
   p('bibleproject', 'sites', 'Bible Project', 'https://criativelucas.github.io/bibleproject-concept/pt.html',
-    'A Bíblia como uma história só, costurada por um fio dourado. São quinze páginas ilustradas no longo caminho de volta para casa.', true),
+    'A Bíblia como uma história só, costurada por um fio dourado. São quinze páginas ilustradas no longo caminho de volta para casa. Inspirado no BibleProject.'),
   p('dois-dedos', 'sites', 'Dois Dedos de Teologia', 'https://criativelucas.github.io/yago-martins-concept/',
-    'Os vídeos, os quadros e os livros de Yago Martins num site que puxa conversa: escolha uma pergunta e a resposta vem em seguida.', true, '50% 92%'),
+    'Os vídeos, os quadros e os livros de Yago Martins num site que puxa conversa: escolha uma pergunta e a resposta vem em seguida. Inspirado no canal Dois Dedos de Teologia.', '50% 92%'),
   p('comunidade-rara', 'sites', 'Comunidade Rara', 'https://criativelucas.github.io/comunidade-rara/',
     'Passe a mão na pedra, quebre a casca e encontre a esmeralda. É assim que uma comunidade de mulheres que empreendem se apresenta.'),
   p('medrado', 'sites', 'Medrado de Mello', 'https://medrado-de-mello.vercel.app',

@@ -51,7 +51,7 @@ test('Pix no padrão do Banco Central', () => {
   assert.equal(c.slice(-4), crc16(c.slice(0, -4)));
 });
 test('os dois arquivos do filme existem', () => { for (const f of ['filme', 'filme-em-pe']) assert.ok(existsSync(`public/filme/${f}.mp4`)); });
-test('conceitos avisam que não têm vínculo com a marca', () => {
-  assert.deepEqual(PROJETOS.filter(p => p.conceito).map(p => p.id).sort(), ['bibleproject', 'direcional', 'dois-dedos', 'kurzgesagt']);
-  assert.equal(htmlLista().split('sem vínculo com a marca').length - 1, 4);
+test('trabalhos por conta própria dizem em quem se inspiram, sem aviso na ficha', () => {
+  for (const id of ['bibleproject', 'direcional', 'dois-dedos', 'kurzgesagt']) assert.match(PROJETOS.find(p => p.id === id).texto, /Inspirad[oa] n[oa] /);
+  assert.doesNotMatch(htmlLista(), /conceito/i);
 });
