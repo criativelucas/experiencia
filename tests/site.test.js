@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { FALAS, PORTAO, TELAS, TELAS_ATE_O_PORTAO, DURACAO, segundoEm, focoEm } from '../src/roteiro.js';
+import { FALAS, TELAS, DURACAO, VOO, PAPEL, segundoEm, focoEm } from '../src/roteiro.js';
 import { PROJETOS, CONTATO } from '../src/dados.js';
 import { crc16, pixCopiaECola } from '../src/pix.js';
 import { htmlLista } from '../src/lista.js';
@@ -14,18 +14,22 @@ test('rolar sempre leva o filme para a frente, do começo ao último quadro', ()
   assert.equal(segundoEm(TELAS), DURACAO);
   assert.equal(segundoEm(TELAS + 5), DURACAO);
 });
-test('antes do portão a história para no pássaro de papel; depois, continua de onde a arara nasceu', () => {
-  assert.equal(segundoEm(TELAS_ATE_O_PORTAO), PORTAO.de);
-  assert.ok(segundoEm(TELAS_ATE_O_PORTAO + 0.01) >= PORTAO.ate);
-});
-test('as falas não se atropelam e nenhuma cai durante a metamorfose', () => {
+test('as falas não se atropelam e nenhuma cai enquanto a arara nasce', () => {
   FALAS.forEach((f, i) => {
     assert.ok(f.ate > f.de);
     if (i) assert.ok(f.de - FALAS[i - 1].ate >= 0.5, `${f.graudo} entra em cima da anterior`);
-    assert.ok(f.ate <= PORTAO.de || f.de >= PORTAO.ate, f.graudo);
+    assert.ok(f.ate <= PAPEL.nasce || f.de >= VOO, f.graudo);
   });
 });
-test('o olhar da câmera fica dentro do quadro', () => { for (let s = 0; s <= 40; s += 0.5) assert.ok(focoEm(s) > 0.19 && focoEm(s) < 0.81); });
+test('cada fala fica na tela por pelo menos meia tela de rolagem, e nada pede para segurar', () => {
+  for (const f of FALAS) {
+    let telas = 0;
+    for (let t = 0; t <= TELAS; t += 0.01) { const s = segundoEm(t); if (s >= f.de && s < f.ate) telas += 0.01; }
+    assert.ok(telas >= 0.5, `${f.graudo}: ${telas.toFixed(2)}`);
+  }
+  assert.doesNotMatch(readFileSync('index.html', 'utf8') + readFileSync('src/main.js', 'utf8'), /segur(ar|e)\b/i);
+});
+test('o olhar da câmera fica dentro do quadro', () => { for (let s = 0; s <= DURACAO; s += 0.5) assert.ok(focoEm(s) > 0.19 && focoEm(s) < 0.81); });
 test('20 projetos, cada um com prédio, imagem e link próprios', () => {
   assert.equal(PROJETOS.length, 20);
   for (const p of PROJETOS) {

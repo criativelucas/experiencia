@@ -45,25 +45,9 @@ a { color: inherit; -webkit-tap-highlight-color: transparent; }
 .claro #role { color: var(--tinta); }
 #role { text-shadow: 0 0 14px rgba(10, 8, 4, .35); }
 .claro #role { text-shadow: none; }
-.rolou #role, .no-portao #role { opacity: 0; }
-.continua #role { opacity: 1; }
+.rolou #role { opacity: 0; }
 .ficha-aberta #base { opacity: 0; visibility: hidden; }
 @keyframes desce { from { transform: translateY(-4px); } to { transform: translateY(5px); } }
-
-/* ---------- segurar */
-#segurar { position: absolute; z-index: 4; left: 50%; bottom: 104px; width: 196px; height: 196px; margin-left: -98px; opacity: 0; visibility: hidden; transform: scale(.8); transition: opacity .5s, transform .6s cubic-bezier(.2, .9, .3, 1.2), visibility .5s; touch-action: none; --p: 0; }
-.no-portao #segurar { opacity: 1; visibility: visible; transform: none; }
-.no-portao #palco { touch-action: none; cursor: pointer; }
-#segurar svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-#segurar circle { fill: none; stroke: rgba(255, 250, 241, .55); stroke-width: 1; }
-#segurar circle + circle { stroke: var(--papel); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 8px rgba(255, 170, 80, .9)); }
-#segurar span { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; text-align: center; font: 900 46px/.86 var(--graudo); letter-spacing: 0; text-transform: uppercase; transition: opacity .3s; }
-#segurar span i { font: italic 400 23px/1.2 var(--miudo); text-transform: none; }
-#segurar::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: radial-gradient(rgba(255, 178, 92, .5), rgba(255, 140, 60, 0) 68%); transform: scale(calc(.55 + var(--p) * 1.5)); opacity: calc(.35 + var(--p) * .65); }
-.no-portao:not(.segurando) #segurar { animation: chama 1.5s ease-in-out .6s infinite alternate; }
-@keyframes chama { to { transform: scale(1.06); } }
-.segurando #segurar span { opacity: 0; }
-.segurando #segurar { transform: scale(1.12); }
 
 /* ---------- a cidade */
 #mapa { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; transition: opacity .8s, visibility .8s; touch-action: pan-y; }
@@ -125,7 +109,6 @@ summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-unde
 /* ---------- celular */
 @media (max-width: 760px) {
   #topo { padding-left: 18px; padding-right: 18px; }
-  #segurar { bottom: 112px; }
   .cabeca { left: 18px; right: 18px; top: 64px; }
   .cabeca p { font-size: 21px; }
   .cabeca .largo { display: none; }
@@ -149,8 +132,6 @@ summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-unde
 }
 @media (max-width: 760px) and (max-height: 620px) {
   .miolo > img, .miolo > img.retrato { aspect-ratio: 21 / 9; }
-  #segurar { width: 132px; height: 132px; margin-left: -66px; bottom: 96px; }
-  #segurar span { font-size: 25px; }
   .cabeca h2 { font-size: 32px; }
 }
 
@@ -166,6 +147,6 @@ summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-unde
 #lista li a { display: inline-block; margin-top: 8px; font-weight: 600; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
-  #role, #segurar { animation: none !important; }
+  #role { animation: none !important; }
   .ficha, .pino span, #quero { transition-duration: .01s; }
 }

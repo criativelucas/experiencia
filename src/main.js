@@ -1,5 +1,5 @@
 import './estilo.css';
-import { FALAS, PORTAO, TELAS, TELAS_ATE_O_PORTAO, segundoEm, focoEm } from './roteiro.js';
+import { FALAS, TELAS, DURACAO, VOO, PAPEL, segundoEm, focoEm } from './roteiro.js';
 import { criarTela } from './tela.js';
 import { criarFilme } from './filme.js';
 import { fontesProntas, pintarFala } from './letras.js';
@@ -34,8 +34,7 @@ async function comecar() {
   const filme = criarFilme(recortado ? 'filme/filme-em-pe.mp4' : 'filme/filme.mp4');
   tela.formato(recortado ? 2 / 3 : 16 / 9);
   const mapa = criarMapa($('#mapa'), aviso);
-  const anel = $('#segurar circle:last-child'), botaoSegurar = $('#segurar');
-  let solto = false, segurando = false, energia = 0, noMapa = false, clarao = 0, comecou = false;
+  let noMapa = false, clarao = 0, comecou = false, voando = false;
   let dpr = 1, largura = 0, altura = 0, mx = 0, my = 0, px = 0, py = 0, vento = 0, rolagem = 0, geral = 0;
   const falas = FALAS.map(f => ({ ...f, entra: 0, sai: 0, estado: 'fora' }));
 
@@ -48,8 +47,8 @@ async function comecar() {
     for (const f of falas) { f.tex?.forEach(p => tela.soltarTexto(p.t)); f.tex = null; }
     trilho();
   }
-  const trilho = () => { $('#trilho').style.height = `${((solto ? TELAS : TELAS_ATE_O_PORTAO) + 1) * 100}vh`; };
-  const telaCheia = () => $('#trilho').offsetHeight / ((solto ? TELAS : TELAS_ATE_O_PORTAO) + 1);
+  const trilho = () => { $('#trilho').style.height = `${(TELAS + 1) * 100}vh`; };
+  const telaCheia = () => $('#trilho').offsetHeight / (TELAS + 1);
 
   addEventListener('resize', medir);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; } });
@@ -67,46 +66,11 @@ async function comecar() {
   const cidade = Promise.all([img('mapa/cidade.webp'), img('mapa/ids.png')]).then(([foto, ids]) => tela.cidade(foto, ids));
   cidade.catch(() => corpo.classList.add('so-lista'));
 
-  // ---------- segurar para acordar
-  const apertar = () => { if (!solto && corpo.classList.contains('no-portao')) { segurando = true; corpo.classList.add('segurando'); navigator.vibrate?.(12); } };
-  // no portão a tela não rola com o dedo; puxar para baixo volta a história
-  let dedoY = 0;
-  $('#palco').addEventListener('pointerdown', e => { dedoY = e.clientY; });
-  $('#palco').addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' && corpo.classList.contains('no-portao') && e.isPrimary && e.clientY - dedoY > 70) { soltarDedo(); dedoY = Infinity; scrollTo({ top: 2.2 * telaCheia(), behavior: 'smooth' }); }
-  });
-  const soltarDedo = () => { segurando = false; corpo.classList.remove('segurando'); };
-  $('#palco').addEventListener('pointerdown', e => { if (e.isPrimary && e.button === 0 && !e.target.closest('a, button:not(#segurar)')) apertar(); });
-  addEventListener('pointerup', soltarDedo);
-  addEventListener('pointercancel', soltarDedo);
-  addEventListener('blur', soltarDedo);
-  addEventListener('contextmenu', e => { if (segurando) e.preventDefault(); });
-  botaoSegurar.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); apertar(); } });
-  botaoSegurar.addEventListener('keyup', soltarDedo);
-  // leitor de tela e teclado de acessibilidade só conseguem "clicar": vale como segurar até o fim
-  botaoSegurar.addEventListener('click', e => { if (e.detail === 0 && !solto) energia = 0.6; });
-
-  function acordou() {
-    solto = true;
-    corpo.classList.remove('no-portao', 'segurando');
-    corpo.classList.add('acordou', 'continua');
-    $('#role').textContent = 'agora role';
-    navigator.vibrate?.([20, 40, 60]);
-    trilho();
-    scrollTo(0, (TELAS_ATE_O_PORTAO + 0.02) * telaCheia());
-    tela.semear([0, 1, 2, 0, 1, 2, 4, 6]);
-  }
-
   $('#pular').addEventListener('click', async () => {
-    solto = true; energia = 1;
-    corpo.classList.remove('no-portao');
-    corpo.classList.add('acordou');
-    trilho();
-    tela.semear([0, 1, 2, 0, 1, 2, 4, 6]);
     clarao = 1;
     await cidade.catch(() => {});
     scrollTo(0, TELAS * telaCheia());
-    filme.corta(39.9);
+    filme.corta(DURACAO - 0.1);
   });
   $('#inicio').addEventListener('click', () => { clarao = 1; mapa.abrir(null); scrollTo(0, 0); filme.corta(0.05); });
 
@@ -125,57 +89,45 @@ async function comecar() {
 
     // para onde o filme vai
     if (comecou) {
-      const portao = !solto && telas > TELAS_ATE_O_PORTAO - 0.06;
-      corpo.classList.toggle('no-portao', portao && s > 7);
-      if (portao && (energia > 0 || segurando || s >= PORTAO.de - 0.15)) {
-        const passou = s > 12.3; // a arara já saiu do papel: termina sozinha
-        if (segurando || passou || energia >= 0.6) { energia = Math.max(energia, 0.01); filme.leva(PORTAO.ate + 0.3, passou ? 0.55 : 0.75); }
-        else { filme.leva(PORTAO.de); energia = 0; }
-        const progresso = suave(PORTAO.de, 12.3, s);
-        anel.style.strokeDashoffset = String(100 - progresso * 100);
-        botaoSegurar.style.setProperty('--p', progresso.toFixed(3));
-        if (s >= PORTAO.ate - 0.2) acordou();
-      } else {
-        const alvo = segundoEm(telas);
-        const longe = Math.abs(alvo - s);
-        if (longe > 7) { clarao = Math.max(clarao, 0.9); filme.corta(alvo); }
-        else filme.leva(alvo);
-      }
+      const alvo = segundoEm(telas);
+      if (Math.abs(alvo - s) > 12) { clarao = Math.max(clarao, 0.9); filme.corta(alvo); }
+      else filme.leva(alvo);
     }
 
     const q = filme.quadro();
     if (q) tela.quadroDoFilme(q);
 
     // cidade: assume quando o filme chega ao último quadro, que é a mesma imagem
-    const chegou = solto && s > 39.55 && telas > TELAS - 0.5 && tela.temCidade();
+    const chegou = s > DURACAO - 0.45 && telas > TELAS - 0.5 && tela.temCidade();
     if (chegou !== noMapa) { noMapa = chegou; corpo.classList.toggle('no-mapa', chegou); mapa.ativar(chegou); }
     geral += ((noMapa ? 1 : 0) - geral) * (1 - Math.exp(-dt * 7));
     if (geral < 0.002) geral = 0;
 
     const respira = reduzido.matches ? 0 : 1;
-    const treme = segurando ? 0.004 * suave(8.2, 10.5, s) : 0;
     const cena = {
-      t, foco: recortado ? 0.5 : focoEm(s), zoom: 1.045 + respira * 0.012 * Math.sin(t * 0.35) + (segurando ? 0.03 * suave(8, 12, s) : 0),
-      mx: mx * respira + (Math.random() - 0.5) * treme * 60, my: my * respira + (Math.random() - 0.5) * treme * 60,
+      t, foco: recortado ? 0.5 : focoEm(s), zoom: 1.045 + respira * 0.012 * Math.sin(t * 0.35),
+      mx: mx * respira, my: my * respira,
       branco: Math.max(clarao, 1 - suave(0, 1, (t - inicio) / 1.6)),
     };
     if (geral < 0.999) {
       tela.filme(cena);
       const letras = f => desenharFala(f, s, dt, cena);
       falas.filter(f => f.atras).forEach(letras);
-      const papel = suave(6.2, 8, s) * (1 - suave(16, 17.5, s)), pena = suave(17, 18.5, s) * (1 - suave(34, 36, s));
-      const forca = Math.max(0.12, papel * (0.35 + 0.65 * suave(9.5, 11.5, s)), pena * 0.62) * (s < 5 ? suave(4.5, 5, s) : 1);
-      if (respira) tela.soltas(cena, forca, vento, s < 16 ? [.92, .86, .78] : s > 27 ? [1, .93, .86] : [1, 1, 1]);
+      // lascas de papel até a arara nascer, penas depois; na chuva e no close não voa nada
+      const seco = 1 - suave(PAPEL.chuva, PAPEL.chuva + 1.5, s) * (1 - suave(PAPEL.nasce - 1.5, PAPEL.nasce, s));
+      const papel = suave(6.2, 8, s) * (1 - suave(VOO, VOO + 1.5, s)), pena = suave(VOO + 1, VOO + 2.5, s) * (1 - suave(VOO + 18, VOO + 20, s));
+      const forca = Math.max(0.12, papel * (0.35 + 0.65 * suave(PAPEL.nasce, PAPEL.nasce + 1.5, s)), pena * 0.62) * (s < 5 ? suave(4.5, 5, s) : 1) * seco;
+      if (voando !== s > VOO + 1.2) { voando = !voando; tela.semear(voando ? [0, 1, 2, 0, 1, 2, 4, 6] : [4, 5, 6, 7]); }
+      if (respira) tela.soltas(cena, forca, vento, s < VOO ? [.92, .86, .78] : s > VOO + 11 ? [1, .93, .86] : [1, 1, 1]);
       falas.filter(f => !f.atras).forEach(letras);
     }
     if (geral > 0) {
       const m = mapa.quadro(dt, mx * respira, my * respira);
       tela.desenharCidade({ ...m, t: t * respira, geral, nuvem: Math.max(0, clarao - 0.05) });
     }
-    $('#fio').style.transform = `scaleX(${Math.min(1, s / 39.5).toFixed(4)})`;
-    corpo.classList.toggle('claro', s < 4.6 || (s > 34.2 && s < 36));
+    $('#fio').style.transform = `scaleX(${Math.min(1, s / (DURACAO - 0.5)).toFixed(4)})`;
+    corpo.classList.toggle('claro', s < 3.7 || (s > VOO + 18.2 && s < VOO + 20));
     corpo.classList.toggle('rolou', telas > 0.25);
-    if (telas > TELAS_ATE_O_PORTAO + 0.25) corpo.classList.remove('continua');
     corpo.classList.toggle('esperando', filme.esperando);
   }
 
