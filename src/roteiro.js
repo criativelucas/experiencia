@@ -31,15 +31,15 @@ export const FALAS = [
   { de: VOO + 18.3, ate: VOO + 19.9, miudo: 'eu faço sites', graudo: 'assim', tinta: 'clara', y: 0.46 },
 ];
 
-// [quanto rolou, em telas → segundo do filme]. Onde há letra, o filme anda mais devagar.
-const TRILHO = [
-  [0, 0.25], [0.8, 1.35], [1, 2.1], [1.6, 3.2], [2, 5.7], [2.8, 7.5], [2.95, 8.6],
-  [3.5, 11], [4.1, 12.4], [4.4, 13.7], [5.2, 15.4], [5.8, 19],
-  [6.6, 20.6], [7.1, 22], [7.8, 23.6], [8.2, 25.3], [8.9, 26.8], [9.5, 29.2],
-  [10.3, 31.2], [11, 36.2], [11.9, 38.9], [12.3, 41], [13.4, VOO],
-  [14.1, VOO + 1.4], [14.9, VOO + 2.6], [16, VOO + 5.9], [17.1, VOO + 8.1], [18, VOO + 12.2], [18.9, VOO + 13.6],
-  [19.7, VOO + 15], [20.5, VOO + 16.3], [21.6, VOO + 19.8], [23, DURACAO],
-];
+// Quanto a pessoa rola em cada trecho, em telas. Fala: conforme o tamanho do texto. Entre falas: o filme corre solto.
+const letras = f => f.miudo.length + f.graudo.length;
+const TRILHO = [[0, 0.25]]; // [quanto rolou → segundo do filme]
+const anda = (telas, s) => TRILHO.push([TRILHO.at(-1)[0] + telas, s]);
+FALAS.forEach((f, i) => {
+  if (i) anda(0.2 + 0.2 * (f.de - FALAS[i - 1].ate), f.de);
+  anda(1.15 + 0.022 * letras(f), f.ate);
+});
+anda(0.2 + 0.25 * (DURACAO - FALAS.at(-1).ate), DURACAO);
 export const TELAS = TRILHO.at(-1)[0];
 
 const entre = (lista, x) => {
@@ -47,6 +47,18 @@ const entre = (lista, x) => {
   return lista.at(-1)[1];
 };
 export const segundoEm = telas => entre(TRILHO, Math.max(0, telas));
+
+// Velocidade máxima do filme em cada segundo. Um deslize forte não engole a fala: ela fica o tempo de ser lida,
+// e a anterior tem tempo de sair. Quem está muito adiante (falta, em segundos) passa direto.
+const leituraDe = f => 1.5 + 0.02 * letras(f);
+export const tetoEm = (s, falta) => {
+  const i = FALAS.findIndex(f => s < f.ate), f = FALAS[i];
+  if (!f) return 4;
+  const vao = f.de - (FALAS[i - 1]?.ate ?? 0);
+  const calmo = Math.min(4, s >= f.de ? (f.ate - f.de) / leituraDe(f) : vao / 0.5);
+  const solta = Math.max(0, Math.min(1, (falta - 9) / 5));
+  return calmo + (4 - calmo) * solta;
+};
 
 // Onde a câmera olha em cada segundo (0 esquerda, 1 direita). Só pesa em tela em pé, que mostra um pedaço da largura.
 // Quem muda aqui roda scripts/montar-filme.sh: o arquivo do celular já vem recortado por esta lista.

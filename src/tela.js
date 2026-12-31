@@ -35,7 +35,7 @@ const F_LETRA = `#version 300 es
 precision highp float; in vec2 v; in vec2 px; out vec4 cor;
 uniform sampler2D uTexto, uFilme; uniform float uEntra, uSai, uAtras, uProp, uNiveis; uniform vec3 uBrilho; ${ENQUADRA}
 void main(){
-  float frente = uEntra * 1.55 - .3 - v.x + (v.y - .5) * .12; float nasce = smoothstep(0., .42, frente);
+  float frente = uEntra * 1.84 - .3 - v.x + (v.y - .5) * .12; float nasce = smoothstep(0., .42, frente);
   float borrao = (1. - nasce) * 5.2 + uSai * 4.6;
   vec2 q = v; q.x += (1. - nasce) * .035;
   vec4 t = textureLod(uTexto, q, min(borrao, uNiveis));

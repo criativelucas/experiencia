@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { FALAS, TELAS, DURACAO, VOO, PAPEL, segundoEm, focoEm } from '../src/roteiro.js';
+import { FALAS, TELAS, DURACAO, VOO, PAPEL, segundoEm, tetoEm, focoEm } from '../src/roteiro.js';
 import { PROJETOS, CONTATO } from '../src/dados.js';
 import { crc16, pixCopiaECola } from '../src/pix.js';
 import { htmlLista } from '../src/lista.js';
@@ -21,13 +21,27 @@ test('as falas não se atropelam e nenhuma cai enquanto a arara nasce', () => {
     assert.ok(f.ate <= PAPEL.nasce || f.de >= VOO, f.graudo);
   });
 });
-test('cada fala fica na tela por pelo menos meia tela de rolagem, e nada pede para segurar', () => {
+test('cada fala ganha mais de uma tela de rolagem, e nada pede para segurar', () => {
   for (const f of FALAS) {
     let telas = 0;
     for (let t = 0; t <= TELAS; t += 0.01) { const s = segundoEm(t); if (s >= f.de && s < f.ate) telas += 0.01; }
-    assert.ok(telas >= 0.5, `${f.graudo}: ${telas.toFixed(2)}`);
+    assert.ok(telas >= 1.4, `${f.graudo}: ${telas.toFixed(2)}`);
   }
   assert.doesNotMatch(readFileSync('index.html', 'utf8') + readFileSync('src/main.js', 'utf8'), /segur(ar|e)\b/i);
+});
+test('dá tempo de ler cada fala, rolando sem parar ou aos deslizes', () => {
+  const continuo = t => t; // uma tela por segundo
+  const deslizes = t => Math.floor(t / 2) * 2 + 2 * (1 - (1 - Math.min(1, (t % 2) / 0.8)) ** 3); // duas telas de uma vez, a cada 2 s
+  for (const rolar of [continuo, deslizes]) {
+    const tempo = FALAS.map(() => 0), dt = 1 / 60;
+    for (let t = 0, s = 0.05; t < 120; t += dt) { // mesma conta do filme.leva
+      const falta = segundoEm(rolar(t)) - s;
+      if (falta > 0.05) s += dt * Math.round(Math.max(0.5, Math.min(tetoEm(s, falta), falta * 1.7)) * 4) / 4;
+      const i = FALAS.findIndex(f => s >= f.de && s < f.ate);
+      if (i >= 0) tempo[i] += dt;
+    }
+    FALAS.forEach((f, i) => assert.ok(tempo[i] >= 1.25, `${rolar.name}, ${f.graudo}: ${tempo[i].toFixed(2)} s`));
+  }
 });
 test('o olhar da câmera fica dentro do quadro', () => { for (let s = 0; s <= DURACAO; s += 0.5) assert.ok(focoEm(s) > 0.19 && focoEm(s) < 0.81); });
 test('20 projetos, cada um com prédio, imagem e link próprios', () => {

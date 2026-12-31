@@ -39,11 +39,11 @@ export function criarFilme(url) {
     get esperando() { return v.readyState < 3 && !v.paused; },
     soltar() { preso = false; }, // depois de um toque o aparelho costuma liberar
     corta(s) { parar(); v.currentTime = s; novo = true; },
-    leva(alvo, pressa = 1) {
+    leva(alvo, teto = 4) {
       const falta = alvo - v.currentTime;
       if (falta > 0.05) {
-        if (preso) saltar(v.currentTime + Math.min(falta, 0.14));
-        else tocar(Math.max(0.5, Math.min(4, falta * 1.7 * pressa)));
+        if (preso) saltar(v.currentTime + Math.min(falta, 0.035 * teto));
+        else tocar(Math.max(0.5, Math.min(teto, falta * 1.7)));
       } else {
         parar();
         if (falta < -0.07) saltar(v.currentTime + Math.max(falta, -0.35));

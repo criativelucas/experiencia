@@ -1,5 +1,5 @@
 import './estilo.css';
-import { FALAS, TELAS, DURACAO, VOO, PAPEL, segundoEm, focoEm } from './roteiro.js';
+import { FALAS, TELAS, DURACAO, VOO, PAPEL, segundoEm, tetoEm, focoEm } from './roteiro.js';
 import { criarTela } from './tela.js';
 import { criarFilme } from './filme.js';
 import { fontesProntas, pintarFala } from './letras.js';
@@ -90,8 +90,8 @@ async function comecar() {
     // para onde o filme vai
     if (comecou) {
       const alvo = segundoEm(telas);
-      if (Math.abs(alvo - s) > 12) { clarao = Math.max(clarao, 0.9); filme.corta(alvo); }
-      else filme.leva(alvo);
+      if (Math.abs(alvo - s) > 20) { clarao = Math.max(clarao, 0.9); filme.corta(alvo); }
+      else filme.leva(alvo, tetoEm(s, alvo - s));
     }
 
     const q = filme.quadro();
@@ -133,7 +133,7 @@ async function comecar() {
 
   function desenharFala(f, s, dt, cena) {
     const dentro = comecou && s >= f.de && s < f.ate;
-    if (dentro) { f.estado = 'dentro'; f.sai = Math.max(0, f.sai - dt * 3); f.entra = Math.min(1, f.entra + dt / 1.15); }
+    if (dentro) { f.estado = 'dentro'; f.sai = Math.max(0, f.sai - dt * 3); f.entra = Math.min(1, f.entra + dt / 0.9); }
     else if (f.estado === 'dentro') { f.sai = Math.min(1, f.sai + dt / 0.65); if (f.sai >= 1) { f.estado = 'fora'; f.entra = f.sai = 0; } }
     // as letras são imagens grandes: nascem pouco antes de entrar e somem da memória depois
     const perto = s > f.de - 1.6 && s < f.ate + 1.6;
